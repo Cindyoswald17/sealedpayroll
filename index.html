@@ -1,57 +1,96 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SealedPayroll — confidential payroll on BNB Smart Chain testnet with Zama Protocol FHE. Salaries anyone can pay. No one can read.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔒</text></svg>">
 <title>SealedPayroll — Confidential payroll on BNB Chain</title>
 <style>
-:root{--bg:#06110c;--card:#0b1d14;--line:#1d3a2a;--green:#2ee59d;--text:#eafff3;--muted:#9fd8bb}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#14532d55,transparent),var(--bg);color:var(--text)}
-.wrap{max-width:1080px;margin:auto;padding:32px 20px 64px}
-.badge{display:inline-block;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
-h1{font-size:clamp(36px,6vw,64px);line-height:1.02;margin:18px 0 12px}h1 span{color:var(--green)}
-.sub{color:var(--muted);font-size:19px;max-width:760px;line-height:1.55}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:28px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
-.card h2{margin:0 0 10px;font-size:20px}.card p{color:var(--muted);line-height:1.55}
-button{background:var(--green);color:#04240f;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
+:root{--bg:#050f0a;--card:#0a1c12;--card2:#0d2417;--line:#1d3a2a;--green:#2ee59d;--green2:#7dffc4;--text:#eafff3;--muted:#9fd8bb;--warn:#ffd166;--bad:#ff7a7a;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1100px 520px at 85% -10%,#14532d66,transparent),radial-gradient(800px 420px at -10% 20%,#0f766e33,transparent),var(--bg);color:var(--text)}
+a{color:var(--green)}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding:28px 20px 72px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:950;letter-spacing:.02em;font-size:20px}.logo span{color:var(--green)}
+.navlinks{display:flex;gap:18px;flex-wrap:wrap}.navlinks a{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}.navlinks a:hover{color:var(--green)}
+.badge{display:inline-block;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:800;letter-spacing:.06em;margin-top:34px}
+h1{font-size:clamp(40px,6.4vw,72px);line-height:1.0;margin:18px 0 14px;letter-spacing:-.02em}h1 span{color:var(--green)}
+.sub{color:var(--muted);font-size:19px;max-width:780px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:28px 0 6px}
+.stat{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.stat b{display:block;font-size:28px;color:var(--green)}.stat span{color:var(--muted);font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;margin-top:24px}
+.card{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 18px 50px #00000055}
+.card h2{margin:0 0 10px;font-size:20px}.card p{color:var(--muted);line-height:1.6}
+.step{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--green);color:#04240f;align-items:center;justify-content:center;font-weight:950;margin-right:8px;vertical-align:-6px}
+button{background:var(--green);color:#04240f;border:0;border-radius:12px;padding:12px 16px;font-weight:850;cursor:pointer;margin:4px 4px 4px 0;transition:transform .12s,opacity .12s}
+button:hover:not(:disabled){transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed}
 button.secondary{background:transparent;color:var(--green);border:1px solid var(--green)}
-input{width:100%;background:#04120a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;margin:6px 0 12px}
-label{font-size:13px;color:var(--muted);font-weight:700}
-pre{background:#020a05;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-all;min-height:90px;color:#b7ffd8}
-a{color:var(--green)}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left}
-.big{font-size:26px;font-weight:900;color:var(--green)}
+input{width:100%;background:#04120a;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;margin:6px 0 4px;font-size:15px}
+input[aria-invalid="true"]{border-color:var(--bad)}
+label{font-size:13px;color:var(--muted);font-weight:750}.hint{font-size:12px;color:var(--muted);min-height:16px;margin:2px 0 10px}.hint.bad{color:var(--bad)}
+pre{background:#020a05;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;min-height:104px;max-height:260px;overflow:auto;color:#b7ffd8;font-size:13px;line-height:1.55}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}th{color:var(--green)}
+.big{font-size:25px;font-weight:950;color:var(--green);word-break:break-all}
+.pill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:850;border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:#04240f;background:var(--green);border-color:var(--green)}.pill.warn{color:var(--warn);border-color:var(--warn)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+.statusrow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.proofrow{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}.proofrow span{color:var(--muted);text-transform:capitalize}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all}
+.coach label{display:flex;gap:10px;align-items:flex-start;color:var(--text);font-weight:650;margin:12px 0;cursor:pointer}.coach input{width:auto;margin-top:3px;accent-color:var(--green)}
+.gauge{height:12px;background:#04120a;border:1px solid var(--line);border-radius:999px;overflow:hidden}.gauge i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#f59e0b,var(--green));transition:width .35s}
+footer{color:var(--muted);margin-top:34px;line-height:1.6;font-size:14px}
+@media(max-width:640px){.wrap{padding:20px 14px 56px}.sub{font-size:17px}button{width:100%;margin:5px 0}}
 </style></head><body><div class="wrap">
+<nav aria-label="Main"><div class="logo">Sealed<span>Payroll</span></div>
+<div class="navlinks"><a href="#app">Live app</a><a href="#coach">Privacy Coach</a><a href="#proof-card">On-chain proof</a><a href="https://github.com/Cindyoswald17/sealedpayroll" target="_blank" rel="noopener">GitHub</a></div></nav>
 <span class="badge">BNB SMART CHAIN TESTNET · ZAMA PROTOCOL FHE · CHAIN 97</span>
 <h1>Salaries anyone can pay.<br><span>No one can read.</span></h1>
-<p class="sub">SealedPayroll shields USDCMock into cUSDCMock and pays employees with confidential transfers.
-Amounts and balances stay encrypted on-chain with Fully Homomorphic Encryption. Addresses and timing stay public — we say so plainly.</p>
-
-<div class="grid">
-<section class="card"><h2>1. Connect employer wallet</h2>
-<p>Testnet only. You need free tBNB for gas from a faucet. No mainnet, no real funds.</p>
-<button id="connect">Connect wallet</button>
-<p>Account: <b id="account">not connected</b></p>
-<p>Public balance: <span class="big" id="publicBal">—</span></p>
-<p>Sealed balance: <span class="big" id="sealedBal">encrypted</span></p></section>
-
-<section class="card"><h2>2. Run payroll</h2>
-<label>Amount (USDCMock / cUSDCMock, 6 decimals)</label><input id="amount" value="250">
-<label>Employee address</label><input id="employee" placeholder="0x...">
-<button id="mint" class="secondary">Mint USDCMock</button>
-<button id="shield">Shield</button>
-<button id="pay">Pay confidentially</button>
-<button id="decrypt" class="secondary">Decrypt my balance</button>
-<pre id="log"></pre></section>
-
-<section class="card"><h2>Privacy Coach</h2>
+<p class="sub">SealedPayroll shields USDCMock into cUSDCMock and pays employees with confidential transfers. Amounts and balances stay encrypted on-chain with Fully Homomorphic Encryption. Addresses and timing stay public — we say so plainly.</p>
+<div class="statusrow" aria-live="polite">
+<span class="pill ok">✓ Real FHE on testnet</span><span class="pill warn">Testnet demo · mock tokens</span><span class="pill">No mainnet · no real funds</span><span class="pill" id="netStatus">Wallet not connected</span>
+</div>
+<div class="stats">
+<div class="stat"><b>600</b><span>USDCMock shielded in proof run</span></div>
+<div class="stat"><b>250</b><span>cUSDCMock paid confidentially</span></div>
+<div class="stat"><b>350 / 250</b><span>decrypted employer / employee balances</span></div>
+<div class="stat"><b>Chain 97</b><span>BNB Smart Chain testnet only</span></div>
+</div>
+<div class="grid" id="app">
+<section class="card" aria-labelledby="connect-h"><h2 id="connect-h"><span class="step">1</span>Connect employer wallet</h2>
+<p>Testnet only. You need free tBNB for gas from a faucet. The app refuses every chain except 97.</p>
+<button id="connect" type="button">Connect wallet</button>
+<button id="copyAccount" class="secondary" type="button" disabled>Copy address</button>
+<p>Account<br><b id="account" class="mono">not connected</b></p>
+<p>Public balance<br><span class="big" id="publicBal">—</span></p>
+<p>Sealed balance<br><span class="big" id="sealedBal">encrypted</span></p></section>
+<section class="card" aria-labelledby="pay-h"><h2 id="pay-h"><span class="step">2</span>Run payroll</h2>
+<label for="amount">Amount (USDCMock / cUSDCMock, 6 decimals)</label>
+<input id="amount" value="250" inputmode="decimal" autocomplete="off" aria-describedby="amountHint">
+<div class="hint" id="amountHint">Greater than 0, at most 1,000,000, up to 6 decimal places.</div>
+<label for="employee">Employee address</label>
+<input id="employee" placeholder="0x…" autocomplete="off" spellcheck="false" aria-describedby="employeeHint">
+<div class="hint" id="employeeHint">Required only for the confidential payroll transfer.</div>
+<button id="mint" class="secondary" type="button">Mint USDCMock</button>
+<button id="shield" type="button">Shield</button>
+<button id="pay" type="button">Pay confidentially</button>
+<button id="decrypt" class="secondary" type="button">Decrypt my balance</button>
+<pre id="log" aria-live="polite">Ready. Connect a BSC testnet wallet to begin.
+</pre></section>
+<section class="card coach" id="coach" aria-labelledby="coach-h"><h2 id="coach-h">Privacy Coach</h2>
 <table><tr><th>Public</th><th>Encrypted</th></tr>
 <tr><td>Employer + employee addresses</td><td>Salary amount</td></tr>
 <tr><td>Transaction timing</td><td>Sealed balances</td></tr>
 <tr><td>Token contract</td><td>Who earns more than whom</td></tr></table>
-<p>Unique amounts and fixed paydays still leak patterns. Batch payroll, round amounts, and rotate receiving addresses.</p></section>
-
-<section class="card"><h2>On-chain proof</h2><div id="proof">Loading proof…</div>
+<p>Encryption hides amounts, not patterns. Tick the habits you use:</p>
+<label><input type="checkbox" class="coach-check"> Batch the whole payroll in one window</label>
+<label><input type="checkbox" class="coach-check"> Round amounts instead of unique salary figures</label>
+<label><input type="checkbox" class="coach-check"> Rotate employee receiving addresses</label>
+<label><input type="checkbox" class="coach-check"> Vary payday timing</label>
+<div class="gauge" aria-hidden="true"><i id="coachBar"></i></div>
+<p><b id="coachScore">Pattern-privacy score: 35/100</b><br><span id="coachVerdict">Amounts are sealed, but timing and unique figures can still fingerprint a salary.</span></p></section>
+<section class="card" id="proof-card" aria-labelledby="proof-h"><h2 id="proof-h">On-chain proof</h2><div id="proof">Loading proof…</div>
 <p>USDCMock <a href="https://testnet.bscscan.com/token/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC" target="_blank" rel="noopener">0xF468…24DC</a><br>
-cUSDCMock <a href="https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78" target="_blank" rel="noopener">0xbD87…9e78</a></p></section>
+cUSDCMock <a href="https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78" target="_blank" rel="noopener">0xbD87…9e78</a></p>
+<p>Every hash above opens on BscScan testnet. Decrypted balances are shown only because the proof wallets chose to reveal them here.</p></section>
 </div>
-<p class="sub" style="margin-top:28px">Built for the BNB Chain Privacy Hackathon, Zama track. Testnet demo with mock tokens — honest label, real FHE.</p>
+<footer>Built for the BNB Chain Privacy Hackathon, Zama track. Testnet demo with mock tokens — honest label, real FHE. Source: <a href="https://github.com/Cindyoswald17/sealedpayroll" target="_blank" rel="noopener">github.com/Cindyoswald17/sealedpayroll</a></footer>
 </div><script src="loader.js"></script></body></html>
