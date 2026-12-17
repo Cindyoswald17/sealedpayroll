@@ -47,9 +47,14 @@ Keys live outside the repo; never commit them.
 
 ```bash
 npm install
-npx esbuild app/main.js --bundle --minify --format=iife --alias:node:url=./app/empty.mjs --outfile=app/bundle.js
-npx serve app
+npm run build
+npx serve .
 ```
+
+The bundle is 6.1 MB (TFHE WASM inlined), too large for a single GitHub push
+through the connector, so `npm run build` also splits it into
+`bundle/part-*.txt`; `loader.js` reassembles and runs it in the browser.
+The GitHub Pages demo needs no build step.
 
 Connect a wallet on BSC testnet, mint, shield, pay, decrypt — all from the browser.
 

@@ -1,3 +1,5 @@
 node_modules/
 proof.json
 *.key
+bundle.js
+app/bundle.js
