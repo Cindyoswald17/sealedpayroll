@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SealedPayroll — Confidential payroll on BNB Chain</title>
+<style>
+:root{--bg:#06110c;--card:#0b1d14;--line:#1d3a2a;--green:#2ee59d;--text:#eafff3;--muted:#9fd8bb}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#14532d55,transparent),var(--bg);color:var(--text)}
+.wrap{max-width:1080px;margin:auto;padding:32px 20px 64px}
+.badge{display:inline-block;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.02;margin:18px 0 12px}h1 span{color:var(--green)}
+.sub{color:var(--muted);font-size:19px;max-width:760px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h2{margin:0 0 10px;font-size:20px}.card p{color:var(--muted);line-height:1.55}
+button{background:var(--green);color:#04240f;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
+button.secondary{background:transparent;color:var(--green);border:1px solid var(--green)}
+input{width:100%;background:#04120a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;margin:6px 0 12px}
+label{font-size:13px;color:var(--muted);font-weight:700}
+pre{background:#020a05;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-all;min-height:90px;color:#b7ffd8}
+a{color:var(--green)}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left}
+.big{font-size:26px;font-weight:900;color:var(--green)}
+</style></head><body><div class="wrap">
+<span class="badge">BNB SMART CHAIN TESTNET · ZAMA PROTOCOL FHE · CHAIN 97</span>
+<h1>Salaries anyone can pay.<br><span>No one can read.</span></h1>
+<p class="sub">SealedPayroll shields USDCMock into cUSDCMock and pays employees with confidential transfers.
+Amounts and balances stay encrypted on-chain with Fully Homomorphic Encryption. Addresses and timing stay public — we say so plainly.</p>
+
+<div class="grid">
+<section class="card"><h2>1. Connect employer wallet</h2>
+<p>Testnet only. You need free tBNB for gas from a faucet. No mainnet, no real funds.</p>
+<button id="connect">Connect wallet</button>
+<p>Account: <b id="account">not connected</b></p>
+<p>Public balance: <span class="big" id="publicBal">—</span></p>
+<p>Sealed balance: <span class="big" id="sealedBal">encrypted</span></p></section>
+
+<section class="card"><h2>2. Run payroll</h2>
+<label>Amount (USDCMock / cUSDCMock, 6 decimals)</label><input id="amount" value="250">
+<label>Employee address</label><input id="employee" placeholder="0x...">
+<button id="mint" class="secondary">Mint USDCMock</button>
+<button id="shield">Shield</button>
+<button id="pay">Pay confidentially</button>
+<button id="decrypt" class="secondary">Decrypt my balance</button>
+<pre id="log"></pre></section>
+
+<section class="card"><h2>Privacy Coach</h2>
+<table><tr><th>Public</th><th>Encrypted</th></tr>
+<tr><td>Employer + employee addresses</td><td>Salary amount</td></tr>
+<tr><td>Transaction timing</td><td>Sealed balances</td></tr>
+<tr><td>Token contract</td><td>Who earns more than whom</td></tr></table>
+<p>Unique amounts and fixed paydays still leak patterns. Batch payroll, round amounts, and rotate receiving addresses.</p></section>
+
+<section class="card"><h2>On-chain proof</h2><div id="proof">Loading proof…</div>
+<p>USDCMock <a href="https://testnet.bscscan.com/token/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC" target="_blank" rel="noopener">0xF468…24DC</a><br>
+cUSDCMock <a href="https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78" target="_blank" rel="noopener">0xbD87…9e78</a></p></section>
+</div>
+<p class="sub" style="margin-top:28px">Built for the BNB Chain Privacy Hackathon, Zama track. Testnet demo with mock tokens — honest label, real FHE.</p>
+</div><script src="bundle.js"></script></body></html>

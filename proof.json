@@ -1,0 +1,39 @@
+{
+ "chainId": 97,
+ "network": "BNB Smart Chain Testnet",
+ "employer": "0xa63f99C11D3ADfF1158a1ADd86C83c9BF24fB6a2",
+ "employee": "0x92524EC13b7625425843Ff66469A07A74E90Fa17",
+ "usdcMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+ "cUsdcMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+ "steps": {
+  "mint": {
+   "hash": "0x9f4d4d160c33823e1891288ef7e7f1605dacfd5451bdb944a2093b1db062e8c5",
+   "url": "https://testnet.bscscan.com/tx/0x9f4d4d160c33823e1891288ef7e7f1605dacfd5451bdb944a2093b1db062e8c5",
+   "amount": "1000 USDCMock",
+   "status": "success"
+  },
+  "shield": {
+   "amount": "600 USDCMock -> cUSDCMock",
+   "url": "https://testnet.bscscan.com/tx/0x38c3f1baa4bdd49a02d60c244a5e315dbb8a8eebebd867b955f793259083c8d6",
+   "hash": "0x38c3f1baa4bdd49a02d60c244a5e315dbb8a8eebebd867b955f793259083c8d6",
+   "status": "success"
+  },
+  "payrollTransfer": {
+   "amount": "250 cUSDCMock (encrypted on-chain)",
+   "to": "0x92524EC13b7625425843Ff66469A07A74E90Fa17",
+   "url": "https://testnet.bscscan.com/tx/0xbe2a2fe4ede3c0fed1e52f384fcf954c96ffa7043312b2f2399e48584b417415",
+   "hash": "0xbe2a2fe4ede3c0fed1e52f384fcf954c96ffa7043312b2f2399e48584b417415",
+   "status": "success"
+  },
+  "employerDecryptedBalance": "350 cUSDCMock",
+  "employeeDecryptedBalance": "250 cUSDCMock",
+  "approve": {
+   "hash": "0x380bbce9ad53e35e6c4b4edd8dc002e00490ff99012a52fc8ad4259cda0f2409",
+   "url": "https://testnet.bscscan.com/tx/0x380bbce9ad53e35e6c4b4edd8dc002e00490ff99012a52fc8ad4259cda0f2409",
+   "amount": "approve USDCMock for shield",
+   "status": "success"
+  }
+ },
+ "startedAt": "2026-12-17T12:13:52.958Z",
+ "finishedAt": "2026-12-17T12:15:36.747Z"
+}
