@@ -13,7 +13,7 @@ const erc20Abi = [
   { type: "function", name: "balanceOf", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }], stateMutability: "view" },
 ];
 const $ = (id) => document.getElementById(id);
-const ACTION_IDS = ["connect", "mint", "shield", "pay", "decrypt"];
+const ACTION_IDS = ["connect", "mint", "shield", "pay", "decrypt", "batchPay"];
 let account = null, wrapped = null, publicClient = null, walletClient = null, busy = false;
 
 function log(message) {
@@ -147,6 +147,120 @@ $("decrypt").onclick = () => run("Decrypt my balance", async () => {
   $("sealedBal").textContent = formatUnits(BigInt(balance), 6) + " cUSDCMock (decrypted by you)";
   return "";
 });
+// Batch payroll: sequential confidential transfers to many employees in one
+// payroll window. Stops at the first failure and reports an honest partial
+// summary (paid / failed / not attempted) instead of guessing.
+function parseBatch() {
+  const input = $("batchList"), hint = $("batchHint");
+  const fail = (msg) => {
+    input.setAttribute("aria-invalid", "true");
+    if (hint) { hint.textContent = msg; hint.className = "hint bad"; }
+    throw new Error(msg);
+  };
+  const lines = input.value.split("\n").map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 2) fail("Batch needs at least 2 employees, one per line: address, amount.");
+  if (lines.length > 20) fail("Batch is capped at 20 employees per run in this testnet demo.");
+  const seen = new Set();
+  const entries = lines.map((line, i) => {
+    const parts = line.split(/[,\s]+/).filter(Boolean);
+    if (parts.length !== 2) fail(`Line ${i + 1}: use exactly "address, amount".`);
+    const [to, amountText] = parts;
+    if (!isAddress(to)) fail(`Line ${i + 1}: not a valid EVM address (0x + 40 hex characters).`);
+    if (account && to.toLowerCase() === account.toLowerCase()) fail(`Line ${i + 1}: employee address equals the employer address.`);
+    if (seen.has(to.toLowerCase())) fail(`Line ${i + 1}: duplicate employee address in this batch.`);
+    seen.add(to.toLowerCase());
+    if (!/^\d+(\.\d{1,6})?$/.test(amountText)) fail(`Line ${i + 1}: amount must be a plain number with up to 6 decimal places.`);
+    if (Number(amountText) <= 0) fail(`Line ${i + 1}: amount must be greater than 0.`);
+    if (Number(amountText) > 1000000) fail(`Line ${i + 1}: amount is capped at 1,000,000 for this testnet demo.`);
+    return { to, amountText, amount: parseUnits(amountText, 6), status: "pending", hash: "" };
+  });
+  input.setAttribute("aria-invalid", "false");
+  if (hint) {
+    const total = entries.reduce((sum, e) => sum + e.amount, 0n);
+    hint.textContent = `${entries.length} employees, total ${formatUnits(total, 6)} cUSDCMock (amounts stay encrypted on-chain).`;
+    hint.className = "hint";
+  }
+  return entries;
+}
+function batchLog(message) {
+  const el = $("batchLog");
+  const time = new Date().toLocaleTimeString([], { hour12: false });
+  el.textContent += `[${time}] ${message}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+function renderBatchSummary(entries) {
+  const box = $("batchSummary");
+  box.textContent = "";
+  const table = document.createElement("table");
+  const head = document.createElement("tr");
+  for (const label of ["Employee", "Amount", "Status / transaction"]) {
+    const th = document.createElement("th"); th.textContent = label; head.append(th);
+  }
+  table.append(head);
+  let paidTotal = 0n, plannedTotal = 0n;
+  for (const entry of entries) {
+    plannedTotal += entry.amount;
+    if (entry.status === "success") paidTotal += entry.amount;
+    const row = document.createElement("tr");
+    const who = document.createElement("td"); who.className = "mono";
+    who.textContent = entry.to.slice(0, 10) + "…" + entry.to.slice(-6);
+    const amt = document.createElement("td"); amt.textContent = entry.amountText + " cUSDCMock";
+    const cell = document.createElement("td");
+    if (entry.hash) {
+      const link = document.createElement("a");
+      link.href = "https://testnet.bscscan.com/tx/" + entry.hash;
+      link.target = "_blank"; link.rel = "noopener"; link.className = "mono";
+      link.textContent = entry.status + " · " + entry.hash.slice(0, 14) + "…";
+      cell.append(link);
+    } else {
+      cell.textContent = entry.status + (entry.error ? " — " + entry.error : "");
+    }
+    row.append(who, amt, cell);
+    table.append(row);
+  }
+  const totalRow = document.createElement("tr");
+  const label = document.createElement("td"); label.textContent = "Total paid / planned";
+  const totalCell = document.createElement("td");
+  totalCell.textContent = `${formatUnits(paidTotal, 6)} / ${formatUnits(plannedTotal, 6)} cUSDCMock`;
+  const note = document.createElement("td");
+  note.textContent = paidTotal === plannedTotal ? "Batch complete." : "Partial batch — see per-recipient status above.";
+  totalRow.append(label, totalCell, note);
+  table.append(totalRow);
+  box.append(table);
+}
+$("batchList")?.addEventListener("input", () => {
+  if ($("batchList").value.trim()) { try { parseBatch(); } catch { /* hint already shown */ } }
+});
+$("batchPay").onclick = () => run("Batch payroll", async () => {
+  requireConnected(); await assertChain97();
+  const entries = parseBatch();
+  $("batchLog").textContent = "";
+  renderBatchSummary(entries);
+  batchLog(`Starting batch: ${entries.length} employees, total ${formatUnits(entries.reduce((s, e) => s + e.amount, 0n), 6)} cUSDCMock (encrypted on-chain).`);
+  for (const [i, entry] of entries.entries()) {
+    entry.status = "sending";
+    renderBatchSummary(entries);
+    try {
+      await assertChain97();
+      const tx = await wrapped.confidentialTransfer(entry.to, entry.amount);
+      entry.hash = tx.hash || tx.transactionHash || "";
+      const receipt = entry.hash ? await publicClient.waitForTransactionReceipt({ hash: entry.hash }) : null;
+      entry.status = receipt ? receipt.status : "sent";
+      batchLog(`${i + 1}/${entries.length} ${entry.to} ${entry.amountText} cUSDCMock -> ${entry.status} ${entry.hash}`);
+      renderBatchSummary(entries);
+      if (receipt && receipt.status !== "success") throw new Error(`Transfer ${i + 1} reverted on-chain. Batch stopped; later employees were not attempted.`);
+    } catch (e) {
+      if (entry.status !== "success") entry.status = "failed";
+      entry.error = friendlyError(e);
+      batchLog(`${i + 1}/${entries.length} FAILED: ${entry.error}`);
+      batchLog("Batch stopped at first failure. Summary above shows who was paid and who was not attempted.");
+      renderBatchSummary(entries);
+      throw e;
+    }
+  }
+  batchLog("Batch complete. Decrypt your balance to see the sealed remainder.");
+  return "";
+});
 if (window.ethereum?.on) {
   window.ethereum.on("accountsChanged", (accounts) => {
     account = accounts?.[0] || null;
@@ -198,6 +312,31 @@ async function renderProof() {
         if (value.amount) { const amt = document.createElement("div"); amt.textContent = value.amount; cell.append(amt); }
       } else { cell.textContent = String(value); }
       row.append(name, cell); box.append(row);
+    }
+    if (proof.batch && Array.isArray(proof.batch.recipients)) {
+      const title = document.createElement("p");
+      const bold = document.createElement("b");
+      bold.textContent = `Batch payroll proof: ${proof.batch.recipients.length} employees, total ${proof.batch.total || ""}`;
+      title.append(bold); box.append(title);
+      proof.batch.recipients.forEach((r, i) => {
+        const row = document.createElement("div"); row.className = "proofrow";
+        const name = document.createElement("span"); name.textContent = `Batch employee ${i + 1}`;
+        const cell = document.createElement("div");
+        if (/^0x[0-9a-fA-F]{64}$/.test(r.hash || "")) {
+          const link = document.createElement("a");
+          link.href = "https://testnet.bscscan.com/tx/" + r.hash;
+          link.target = "_blank"; link.rel = "noopener"; link.className = "mono";
+          link.textContent = r.hash.slice(0, 18) + "…";
+          cell.append(link);
+        }
+        const detail = document.createElement("div");
+        detail.textContent = `${r.amount || ""} · ${r.status || ""} · to ${r.to || ""}`;
+        cell.append(detail);
+        row.append(name, cell); box.append(row);
+      });
+      const balances = document.createElement("p");
+      balances.textContent = `Employer sealed balance before ${proof.batch.employerDecryptedBalanceBefore || "—"}, after ${proof.batch.employerDecryptedBalanceAfter || "—"} (deduction ${proof.batch.deduction || "—"}). Amounts encrypted on-chain, revealed here only by proof choice.`;
+      box.append(balances);
     }
     const meta = document.createElement("p");
     meta.textContent = `Network: ${proof.network || "BNB Smart Chain Testnet"} (chain ${proof.chainId || 97}) · finished ${proof.finishedAt || ""}`;

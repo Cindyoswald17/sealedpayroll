@@ -35,5 +35,44 @@
   }
  },
  "startedAt": "2026-12-17T12:13:52.958Z",
- "finishedAt": "2026-12-17T12:15:36.747Z"
+ "finishedAt": "2026-12-17T12:15:36.747Z",
+ "batch": {
+  "note": "Batch payroll proof: sequential confidential transfers in one window. Amounts are encrypted on-chain and revealed here only by choice of this proof run. Recipient wallets beyond the original proof employee were generated for this testnet batch; keys not retained, mock tokens only. Run interrupted after 1 transfer(s) landed; resumed without re-paying recorded recipients. Run interrupted after 2 transfer(s) landed; resumed without re-paying recorded recipients.",
+  "startedAt": "2026-12-19T22:02:53.556Z",
+  "perEmployee": "15 cUSDCMock (encrypted on-chain)",
+  "total": "45 cUSDCMock",
+  "recipients": [
+   {
+    "to": "0x92524EC13b7625425843Ff66469A07A74E90Fa17",
+    "amount": "15 cUSDCMock (encrypted on-chain)",
+    "status": "success",
+    "hash": "0x0542d38ecd0773d75bfd1ef3c2acc9b804430fc009ced27a7027f320cdb985cb",
+    "url": "https://testnet.bscscan.com/tx/0x0542d38ecd0773d75bfd1ef3c2acc9b804430fc009ced27a7027f320cdb985cb",
+    "blockNumber": "149461765",
+    "recovered": "Hash recovered from chain after the original run was interrupted before recording it; receipt verified success on two BSC testnet RPCs."
+   },
+   {
+    "to": "0x5388877c31dDA58C445FC3AB58CC872e75405cC7",
+    "amount": "15 cUSDCMock (encrypted on-chain)",
+    "status": "success",
+    "url": "https://testnet.bscscan.com/tx/0x3e202c5a3111d950d02a69632eb670c34ca923516f09f9bbc4effcdbb4f3e000",
+    "hash": "0x3e202c5a3111d950d02a69632eb670c34ca923516f09f9bbc4effcdbb4f3e000",
+    "blockNumber": "149463338",
+    "recovered": "SDK timed out reporting confirmation although the transfer landed; hash recovered from chain by employer nonce, receipt verified success on two BSC testnet RPCs."
+   },
+   {
+    "to": "0x888b2c2a09B75bba58242f65460e3C4E9E874132",
+    "amount": "15 cUSDCMock (encrypted on-chain)",
+    "status": "success",
+    "hash": "0xdaf4009d09495a3612abc79ad6a6e61648e413a290cbe6fc6c36ff82106f6d55",
+    "url": "https://testnet.bscscan.com/tx/0xdaf4009d09495a3612abc79ad6a6e61648e413a290cbe6fc6c36ff82106f6d55",
+    "blockNumber": "149463897"
+   }
+  ],
+  "employerDecryptedBalanceBefore": "350 cUSDCMock",
+  "resumedAt": "2026-12-19T22:18:53.584Z",
+  "employerDecryptedBalanceAfter": "305 cUSDCMock",
+  "deduction": "45 cUSDCMock",
+  "finishedAt": "2026-12-19T22:19:35.807Z"
+ }
 }

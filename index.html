@@ -24,7 +24,12 @@ h1{font-size:clamp(40px,6.4vw,72px);line-height:1.0;margin:18px 0 14px;letter-sp
 button{background:var(--green);color:#04240f;border:0;border-radius:12px;padding:12px 16px;font-weight:850;cursor:pointer;margin:4px 4px 4px 0;transition:transform .12s,opacity .12s}
 button:hover:not(:disabled){transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed}
 button.secondary{background:transparent;color:var(--green);border:1px solid var(--green)}
-input{width:100%;background:#04120a;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;margin:6px 0 4px;font-size:15px}
+input,textarea{width:100%;background:#04120a;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;margin:6px 0 4px;font-size:15px;font-family:inherit}
+textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;resize:vertical}
+.wide{grid-column:1/-1}
+.replaystep{border:1px solid var(--line);border-radius:12px;padding:16px;background:#04120a;min-height:118px}
+.replaystep h3{margin:0 0 8px;color:var(--green)}
+.replaystep p{margin:6px 0}
 input[aria-invalid="true"]{border-color:var(--bad)}
 label{font-size:13px;color:var(--muted);font-weight:750}.hint{font-size:12px;color:var(--muted);min-height:16px;margin:2px 0 10px}.hint.bad{color:var(--bad)}
 pre{background:#020a05;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;min-height:104px;max-height:260px;overflow:auto;color:#b7ffd8;font-size:13px;line-height:1.55}
@@ -41,7 +46,7 @@ footer{color:var(--muted);margin-top:34px;line-height:1.6;font-size:14px}
 @media(max-width:640px){.wrap{padding:20px 14px 56px}.sub{font-size:17px}button{width:100%;margin:5px 0}}
 </style></head><body><div class="wrap">
 <nav aria-label="Main"><div class="logo">Sealed<span>Payroll</span></div>
-<div class="navlinks"><a href="#app">Live app</a><a href="#coach">Privacy Coach</a><a href="#proof-card">On-chain proof</a><a href="https://github.com/Cindyoswald17/sealedpayroll" target="_blank" rel="noopener">GitHub</a></div></nav>
+<div class="navlinks"><a href="#app">Live app</a><a href="#batch-card">Batch payroll</a><a href="#replay-card">Proof replay</a><a href="#coach">Privacy Coach</a><a href="#proof-card">On-chain proof</a><a href="https://github.com/Cindyoswald17/sealedpayroll" target="_blank" rel="noopener">GitHub</a></div></nav>
 <span class="badge">BNB SMART CHAIN TESTNET · ZAMA PROTOCOL FHE · CHAIN 97</span>
 <h1>Salaries anyone can pay.<br><span>No one can read.</span></h1>
 <p class="sub">SealedPayroll shields USDCMock into cUSDCMock and pays employees with confidential transfers. Amounts and balances stay encrypted on-chain with Fully Homomorphic Encryption. Addresses and timing stay public — we say so plainly.</p>
@@ -75,6 +80,30 @@ footer{color:var(--muted);margin-top:34px;line-height:1.6;font-size:14px}
 <button id="decrypt" class="secondary" type="button">Decrypt my balance</button>
 <pre id="log" aria-live="polite">Ready. Connect a BSC testnet wallet to begin.
 </pre></section>
+<section class="card" id="batch-card" aria-labelledby="batch-h"><h2 id="batch-h"><span class="step">3</span>Batch payroll — many employees, one window</h2>
+<p>One confidential transfer per employee, sent sequentially in a single payroll window. Equal, rounded amounts leak fewer salary fingerprints than unique figures. Addresses and timing stay public; every amount stays encrypted.</p>
+<label for="batchList">Employees — one per line: address, amount</label>
+<textarea id="batchList" rows="5" spellcheck="false" autocomplete="off" aria-describedby="batchHint" placeholder="0xEmployeeOne…, 15&#10;0xEmployeeTwo…, 15&#10;0xEmployeeThree…, 15"></textarea>
+<div class="hint" id="batchHint">2–20 employees, no duplicates, amount &gt; 0 and at most 1,000,000 each (6 decimals). The run stops at the first failure and reports exactly who was paid.</div>
+<button id="batchPay" type="button">Run batch payroll</button>
+<div id="batchSummary" aria-live="polite"></div>
+<pre id="batchLog" aria-live="polite">Batch summary will appear here: per-recipient status, transaction links, and the total.
+</pre></section>
+<section class="card wide" id="replay-card" aria-labelledby="replay-h"><h2 id="replay-h">Proof replay — no wallet, no faucet</h2>
+<p>Judges and visitors without a wallet can replay the real testnet proof step by step: mint, shield, confidential payroll, batch payroll, and decrypt. Read-only — nothing is signed or sent; every transaction link opens on BscScan testnet.</p>
+<div class="replaystep" id="replayStep" aria-live="polite">Loading proof replay…</div>
+<p><button id="replayPrev" class="secondary" type="button">← Previous step</button>
+<button id="replayNext" type="button">Next step →</button>
+<span class="pill" id="replayProgress">…</span></p></section>
+<section class="card wide" id="decrypt-roles" aria-labelledby="roles-h"><h2 id="roles-h">Who can decrypt what</h2>
+<p>Decryption is per-wallet and user-authorized: the Zama SDK asks the wallet to sign a decryption request, and the threshold KMS re-encrypts the result to that wallet only. Nobody gets a master key to payroll.</p>
+<table><tr><th>Role</th><th>Can decrypt</th><th>Cannot decrypt</th></tr>
+<tr><td>Employer</td><td>Own sealed cUSDCMock balance; knows the salary amounts it chose to send</td><td>Any employee's sealed balance or what an employee does with the funds afterwards</td></tr>
+<tr><td>Employee</td><td>Own sealed cUSDCMock balance (their salary, once received)</td><td>The employer's balance, other employees' salaries or balances</td></tr>
+<tr><td>Other employees / coworkers</td><td>Only their own balance</td><td>Anyone else's salary — who earns more than whom stays encrypted</td></tr>
+<tr><td>Public, judges, BscScan</td><td>Nothing — addresses, timing, token contract and tx hashes are public, amounts and balances are not</td><td>Salary amounts and sealed balances</td></tr>
+<tr><td>Zama relayer / threshold KMS</td><td>Decrypts only on a wallet-signed user request, re-encrypted to that wallet</td><td>Balances on its own initiative; no single party holds a complete decryption key</td></tr></table>
+<p>Honest boundary: addresses and timing stay public, so pattern privacy still matters — that is what the Privacy Coach below scores.</p></section>
 <section class="card coach" id="coach" aria-labelledby="coach-h"><h2 id="coach-h">Privacy Coach</h2>
 <table><tr><th>Public</th><th>Encrypted</th></tr>
 <tr><td>Employer + employee addresses</td><td>Salary amount</td></tr>
@@ -92,5 +121,86 @@ footer{color:var(--muted);margin-top:34px;line-height:1.6;font-size:14px}
 cUSDCMock <a href="https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78" target="_blank" rel="noopener">0xbD87…9e78</a></p>
 <p>Every hash above opens on BscScan testnet. Decrypted balances are shown only because the proof wallets chose to reveal them here.</p></section>
 </div>
-<footer>Built for the BNB Chain Privacy Hackathon, Zama track. Testnet demo with mock tokens — honest label, real FHE. Source: <a href="https://github.com/Cindyoswald17/sealedpayroll" target="_blank" rel="noopener">github.com/Cindyoswald17/sealedpayroll</a></footer>
-</div><script src="loader.js"></script></body></html>
+<footer>Built for the BNB Chain Privacy Hackathon, Zama track (deadline 15 January 2027, 23:59 UTC = 16 January 2027, 06:59 WIB). Testnet demo with mock tokens — honest label, real FHE. Source: <a href="https://github.com/Cindyoswald17/sealedpayroll" target="_blank" rel="noopener">github.com/Cindyoswald17/sealedpayroll</a></footer>
+</div><script>
+// Read-only proof replay: no wallet, no faucet, nothing signed or sent.
+// Builds the tour from proof.json so judges can follow mint -> shield ->
+// payroll -> batch -> decrypt using only the published transaction hashes.
+(function () {
+  var box = document.getElementById("replayStep");
+  var prev = document.getElementById("replayPrev");
+  var next = document.getElementById("replayNext");
+  var progress = document.getElementById("replayProgress");
+  if (!box || !prev || !next) return;
+  var steps = [], index = 0;
+  function txStep(title, body, entry) {
+    var step = { title: title, body: body };
+    if (entry && /^0x[0-9a-fA-F]{64}$/.test(entry.hash || "")) step.hash = entry.hash;
+    if (entry && entry.amount) step.amount = entry.amount;
+    if (entry && entry.to) step.to = entry.to;
+    return step;
+  }
+  function build(proof) {
+    var s = proof.steps || {}, out = [];
+    out.push({ title: "Start: testnet, mock tokens, real FHE",
+      body: "BNB Smart Chain Testnet (chain 97), Zama Protocol FHE, mock USDCMock/cUSDCMock. No mainnet, no real funds. Addresses and timing are public; amounts and sealed balances are encrypted." });
+    if (s.mint) out.push(txStep("1 · Mint USDCMock (public)",
+      "The employer mints free mock dollars. This step is a plain public ERC-20 mint, so the amount is visible — privacy starts at shielding.", s.mint));
+    if (s.approve) out.push(txStep("2 · Approve shielding",
+      "The employer approves the confidential wrapper to pull USDCMock for shielding.", s.approve));
+    if (s.shield) out.push(txStep("3 · Shield into cUSDCMock (encrypted balance)",
+      "USDCMock is wrapped into cUSDCMock. From here the employer's balance is an encrypted value on-chain.", s.shield));
+    if (s.payrollTransfer) out.push(txStep("4 · Confidential payroll transfer",
+      "One employee is paid with a confidential transfer. BscScan shows the transaction and addresses, but not the salary amount.", s.payrollTransfer));
+    if (proof.batch && Array.isArray(proof.batch.recipients)) {
+      proof.batch.recipients.forEach(function (r, i) {
+        out.push(txStep("5." + (i + 1) + " · Batch payroll — employee " + (i + 1) + " of " + proof.batch.recipients.length,
+          "Sequential confidential transfer in one payroll window, equal rounded amounts. Amount encrypted on-chain; revealed in proof.json only by choice of the proof run.", r));
+      });
+      out.push({ title: "5 · Batch total",
+        body: "Batch total " + (proof.batch.total || "") + " across " + proof.batch.recipients.length +
+          " employees. Employer sealed balance before " + (proof.batch.employerDecryptedBalanceBefore || "—") +
+          ", after " + (proof.batch.employerDecryptedBalanceAfter || "—") +
+          (proof.batch.deduction ? ", deduction " + proof.batch.deduction + "." : ".") });
+    }
+    if (s.employerDecryptedBalance || s.employeeDecryptedBalance) {
+      out.push({ title: "6 · Decrypt — each side reads only its own balance",
+        body: "With the Zama SDK the employer decrypted " + (s.employerDecryptedBalance || "—") +
+          " and the employee decrypted " + (s.employeeDecryptedBalance || "—") +
+          " after the single payroll proof. Nobody else can decrypt these balances; they are shown here only because the proof wallets chose to reveal them." });
+    }
+    out.push({ title: "Try it yourself (optional)",
+      body: "Connect a BSC testnet wallet above, claim free tBNB from a faucet, then mint, shield, pay one employee or run a batch, and decrypt. Or keep replaying — this tour needs no wallet at all." });
+    return out;
+  }
+  function render() {
+    var step = steps[index];
+    box.textContent = "";
+    var h = document.createElement("h3"); h.textContent = step.title; box.append(h);
+    var p = document.createElement("p"); p.textContent = step.body; box.append(p);
+    if (step.amount) { var a = document.createElement("p"); a.textContent = "Amount (revealed by proof choice): " + step.amount; box.append(a); }
+    if (step.to) { var t = document.createElement("p"); t.className = "mono"; t.textContent = "To: " + step.to; box.append(t); }
+    if (step.hash) {
+      var link = document.createElement("a");
+      link.href = "https://testnet.bscscan.com/tx/" + step.hash;
+      link.target = "_blank"; link.rel = "noopener"; link.className = "mono";
+      link.textContent = "BscScan testnet tx " + step.hash.slice(0, 18) + "…";
+      box.append(link);
+    }
+    progress.textContent = "Step " + (index + 1) + " of " + steps.length;
+    prev.disabled = index === 0;
+    next.disabled = index === steps.length - 1;
+  }
+  prev.onclick = function () { if (index > 0) { index--; render(); } };
+  next.onclick = function () { if (index < steps.length - 1) { index++; render(); } };
+  fetch("proof.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (proof) { steps = build(proof); index = 0; render(); })
+    .catch(function (e) {
+      box.textContent = "Proof replay could not load proof.json (" + e.message + "). The same hashes are listed in the README and proof.json in the repository.";
+      progress.textContent = "replay unavailable";
+      prev.disabled = true; next.disabled = true;
+    });
+})();
+</script>
+<script src="loader.js"></script></body></html>

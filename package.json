@@ -6,7 +6,9 @@
  "description": "SealedPayroll - confidential payroll on BNB Smart Chain testnet with Zama Protocol FHE",
  "scripts": {
   "flow": "node scripts/flow.mjs",
-  "build": "esbuild app/main.js --bundle --minify --format=iife --alias:node:url=./app/empty.mjs --outfile=bundle.js && node scripts/split-bundle.mjs"
+  "build": "esbuild app/main.js --bundle --minify --format=iife --alias:node:url=./app/empty.mjs --outfile=bundle.js && node scripts/split-bundle.mjs",
+  "batch": "node scripts/batch.mjs",
+  "verify": "node scripts/verify-proof.mjs"
  },
  "dependencies": {
   "@zama-fhe/sdk": "^3.9.2",
