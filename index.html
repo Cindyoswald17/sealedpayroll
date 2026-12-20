@@ -46,7 +46,7 @@ footer{color:var(--muted);margin-top:34px;line-height:1.6;font-size:14px}
 @media(max-width:640px){.wrap{padding:20px 14px 56px}.sub{font-size:17px}button{width:100%;margin:5px 0}}
 </style></head><body><div class="wrap">
 <nav aria-label="Main"><div class="logo">Sealed<span>Payroll</span></div>
-<div class="navlinks"><a href="#app">Live app</a><a href="#batch-card">Batch payroll</a><a href="#replay-card">Proof replay</a><a href="#coach">Privacy Coach</a><a href="#proof-card">On-chain proof</a><a href="https://github.com/Cindyoswald17/sealedpayroll" target="_blank" rel="noopener">GitHub</a></div></nav>
+<div class="navlinks"><a href="#app">Live app</a><a href="#batch-card">Batch payroll</a><a href="#disclosure-card">Selective disclosure</a><a href="#replay-card">Proof replay</a><a href="#coach">Privacy Coach</a><a href="#proof-card">On-chain proof</a><a href="https://github.com/Cindyoswald17/sealedpayroll" target="_blank" rel="noopener">GitHub</a></div></nav>
 <span class="badge">BNB SMART CHAIN TESTNET · ZAMA PROTOCOL FHE · CHAIN 97</span>
 <h1>Salaries anyone can pay.<br><span>No one can read.</span></h1>
 <p class="sub">SealedPayroll shields USDCMock into cUSDCMock and pays employees with confidential transfers. Amounts and balances stay encrypted on-chain with Fully Homomorphic Encryption. Addresses and timing stay public — we say so plainly.</p>
@@ -95,12 +95,18 @@ footer{color:var(--muted);margin-top:34px;line-height:1.6;font-size:14px}
 <p><button id="replayPrev" class="secondary" type="button">← Previous step</button>
 <button id="replayNext" type="button">Next step →</button>
 <span class="pill" id="replayProgress">…</span></p></section>
+<section class="card wide" id="disclosure-card" aria-labelledby="disclosure-h"><h2 id="disclosure-h">Selective disclosure — auditor sees the total, never a salary</h2>
+<p><span class="pill ok">Real on-chain ACL proof</span> <span class="pill warn">Replay of a live testnet run — no wallet needed to read it</span></p>
+<p>Two employees were paid unequal salaries confidentially. A fresh, single-purpose <b>sealed total envelope</b> was funded confidentially with exactly the batch total, and <b>only that envelope</b> delegated decryption to the auditor through the Zama ACL (<span class="mono">delegateForUserDecryption</span>). No employee delegated anything. Result, attempted live against the Zama relayer/KMS:</p>
+<div id="disclosureProof" aria-live="polite">Loading selective-disclosure proof…</div>
+<p><b>Honest boundary:</b> the ERC-7984 cUSDCMock wrapper has no payroll-sum handle, and ACL delegation is per (delegator, delegate, contract) — not per salary handle. So the total sits in its own sealed envelope (mock mirror funding, not extra salary) and only that envelope delegates. In production a payroll contract would FHE-add the salary handles on-chain and ACL-allow the auditor only the sum handle. Individual amounts in the proof are revealed only by choice of the proof run; on-chain they are encrypted, and knowing the total reveals neither unequal split.</p></section>
 <section class="card wide" id="decrypt-roles" aria-labelledby="roles-h"><h2 id="roles-h">Who can decrypt what</h2>
 <p>Decryption is per-wallet and user-authorized: the Zama SDK asks the wallet to sign a decryption request, and the threshold KMS re-encrypts the result to that wallet only. Nobody gets a master key to payroll.</p>
 <table><tr><th>Role</th><th>Can decrypt</th><th>Cannot decrypt</th></tr>
 <tr><td>Employer</td><td>Own sealed cUSDCMock balance; knows the salary amounts it chose to send</td><td>Any employee's sealed balance or what an employee does with the funds afterwards</td></tr>
 <tr><td>Employee</td><td>Own sealed cUSDCMock balance (their salary, once received)</td><td>The employer's balance, other employees' salaries or balances</td></tr>
 <tr><td>Other employees / coworkers</td><td>Only their own balance</td><td>Anyone else's salary — who earns more than whom stays encrypted</td></tr>
+<tr><td>Auditor (selective disclosure)</td><td>Only the sealed payroll total, via ACL delegation from the single-purpose total envelope</td><td>Any individual salary — no employee delegated anything; live attempts were denied (see Selective disclosure card)</td></tr>
 <tr><td>Public, judges, BscScan</td><td>Nothing — addresses, timing, token contract and tx hashes are public, amounts and balances are not</td><td>Salary amounts and sealed balances</td></tr>
 <tr><td>Zama relayer / threshold KMS</td><td>Decrypts only on a wallet-signed user request, re-encrypted to that wallet</td><td>Balances on its own initiative; no single party holds a complete decryption key</td></tr></table>
 <p>Honest boundary: addresses and timing stay public, so pattern privacy still matters — that is what the Privacy Coach below scores.</p></section>
@@ -169,6 +175,21 @@ cUSDCMock <a href="https://testnet.bscscan.com/address/0xbD875FBC6048461f7036917
           " and the employee decrypted " + (s.employeeDecryptedBalance || "—") +
           " after the single payroll proof. Nobody else can decrypt these balances; they are shown here only because the proof wallets chose to reveal them." });
     }
+    if (proof.selectiveDisclosure) {
+      var sd = proof.selectiveDisclosure;
+      (sd.payments || []).forEach(function (r) {
+        out.push(txStep("7 · Selective disclosure — " + r.role,
+          r.role === "totalEnvelope"
+            ? "Sealed payroll total envelope funded confidentially with exactly the batch total (mock mirror, not salary). Only this envelope delegates decryption to the auditor."
+            : "Confidential salary payment. Unequal salaries, encrypted on-chain; knowing the total reveals neither split.", r));
+      });
+      if (sd.delegation) out.push(txStep("7 · ACL delegation: total envelope → auditor",
+        "Zama ACL delegateForUserDecryption on cUSDCMock, sent by the total envelope only. No employee delegated anything, so individual salaries stay sealed from the auditor.", sd.delegation));
+      (sd.attempts || []).forEach(function (a) {
+        out.push({ title: "7 · Live attempt: " + a.label,
+          body: a.result === "decrypted" ? "Decrypted: " + a.value : "DENIED by ACL/KMS: " + (a.error || "") });
+      });
+    }
     out.push({ title: "Try it yourself (optional)",
       body: "Connect a BSC testnet wallet above, claim free tBNB from a faucet, then mint, shield, pay one employee or run a batch, and decrypt. Or keep replaying — this tour needs no wallet at all." });
     return out;
@@ -201,6 +222,65 @@ cUSDCMock <a href="https://testnet.bscscan.com/address/0xbD875FBC6048461f7036917
       progress.textContent = "replay unavailable";
       prev.disabled = true; next.disabled = true;
     });
+})();
+</script>
+<script>
+// Selective-disclosure proof card: read-only render of proof.json (DOM text
+// nodes only). This replays a real testnet run; it signs and sends nothing.
+(function () {
+  var box = document.getElementById("disclosureProof");
+  if (!box) return;
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  function txLink(hash) {
+    var a = el("a", "BscScan testnet tx " + hash.slice(0, 18) + "…", "mono");
+    a.href = "https://testnet.bscscan.com/tx/" + hash; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  fetch("proof.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (proof) {
+      var sd = proof.selectiveDisclosure;
+      box.textContent = "";
+      if (!sd) { box.textContent = "Selective-disclosure proof not in proof.json yet."; return; }
+      var roles = el("p", "", "mono");
+      roles.textContent = "Auditor " + sd.auditor + " · Total envelope " + sd.totalEnvelope +
+        " · Employee A " + sd.employeeA + " · Coworker B " + sd.coworkerB;
+      box.append(roles);
+      (sd.payments || []).forEach(function (r) {
+        var row = el("div", "", "proofrow");
+        row.append(el("span", r.role));
+        var cell = el("div"); cell.append(el("div", r.amount + " · " + r.status));
+        if (/^0x[0-9a-fA-F]{64}$/.test(r.hash || "")) cell.append(txLink(r.hash));
+        row.append(cell); box.append(row);
+      });
+      if (sd.delegation) {
+        var drow = el("div", "", "proofrow");
+        drow.append(el("span", "ACL delegation"));
+        var dcell = el("div");
+        dcell.append(el("div", "total envelope → auditor on cUSDCMock · " + sd.delegation.status + " · expires " + sd.delegation.expiresAt));
+        if (/^0x[0-9a-fA-F]{64}$/.test(sd.delegation.hash || "")) dcell.append(txLink(sd.delegation.hash));
+        drow.append(dcell); box.append(drow);
+      }
+      if (sd.aclChecks) {
+        box.append(el("p", "ACL on-chain checks: " + Object.keys(sd.aclChecks).map(function (k) {
+          return k + " = " + (sd.aclChecks[k] ? "ACTIVE" : "none");
+        }).join(" · ")));
+      }
+      var table = el("table");
+      var head = el("tr"); head.append(el("th", "Live decryption attempt"), el("th", "Result"));
+      table.append(head);
+      (sd.attempts || []).forEach(function (a) {
+        var tr = el("tr");
+        tr.append(el("td", a.label));
+        var td = el("td");
+        var pill = el("span", a.result === "decrypted" ? "✓ " + a.value : "✗ DENIED", "pill " + (a.result === "decrypted" ? "ok" : "bad"));
+        td.append(pill);
+        if (a.error) td.append(el("div", a.error, "mono"));
+        tr.append(td); table.append(tr);
+      });
+      box.append(table);
+    })
+    .catch(function (e) { box.textContent = "Could not load proof.json (" + e.message + "). See README and proof.json in the repository."; });
 })();
 </script>
 <script src="loader.js"></script></body></html>

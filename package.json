@@ -8,7 +8,8 @@
   "flow": "node scripts/flow.mjs",
   "build": "esbuild app/main.js --bundle --minify --format=iife --alias:node:url=./app/empty.mjs --outfile=bundle.js && node scripts/split-bundle.mjs",
   "batch": "node scripts/batch.mjs",
-  "verify": "node scripts/verify-proof.mjs"
+  "verify": "node scripts/verify-proof.mjs",
+  "disclosure": "node scripts/selective-disclosure.mjs"
  },
  "dependencies": {
   "@zama-fhe/sdk": "^3.9.2",

@@ -1,6 +1,6 @@
 // SealedPayroll proof verification — read-only, no keys, no transactions.
-// Checks every tx hash recorded in proof.json (single-payroll steps plus the
-// batch recipients) for a successful receipt on TWO independent BSC testnet
+// Checks every tx hash recorded in proof.json (single-payroll steps, batch
+// recipients, and selective-disclosure payments/delegation) for a successful receipt on TWO independent BSC testnet
 // RPCs (chain 97). Exit code 0 only if every check passes on both RPCs.
 import fs from "node:fs";
 import { createPublicClient, http } from "viem";
@@ -21,6 +21,11 @@ for (const [i, r] of (proof.batch?.recipients || []).entries()) {
 }
 if (proof.batch?.topUpMint?.hash) entries.push(["batch.topUpMint", proof.batch.topUpMint.hash]);
 if (proof.batch?.topUpShield?.hash) entries.push(["batch.topUpShield", proof.batch.topUpShield.hash]);
+for (const [i, r] of (proof.selectiveDisclosure?.payments || []).entries()) {
+  if (r.hash) entries.push([`selectiveDisclosure.payments[${i}]`, r.hash]);
+}
+if (proof.selectiveDisclosure?.envelopeGasFunding?.hash) entries.push(["selectiveDisclosure.envelopeGasFunding", proof.selectiveDisclosure.envelopeGasFunding.hash]);
+if (proof.selectiveDisclosure?.delegation?.hash) entries.push(["selectiveDisclosure.delegation", proof.selectiveDisclosure.delegation.hash]);
 if (!entries.length) { console.error("No tx hashes found in proof.json"); process.exit(1); }
 
 let failures = 0;

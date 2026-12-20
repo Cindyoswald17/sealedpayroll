@@ -74,5 +74,112 @@
   "employerDecryptedBalanceAfter": "305 cUSDCMock",
   "deduction": "45 cUSDCMock",
   "finishedAt": "2026-12-19T22:19:35.807Z"
+ },
+ "selectiveDisclosure": {
+  "note": "Selective disclosure proof (BSC testnet, mock tokens): auditor decrypts only the sealed payroll total via Zama ACL delegation from a fresh single-purpose total envelope; auditor and coworker attempts on individual salaries are denied live. Individual amounts are revealed here only by choice of this proof run; on-chain they are encrypted.",
+  "boundary": "ERC-7984 wrapper has no payroll-sum handle and ACL delegation is per (delegator, delegate, contract), not per salary handle. The total therefore sits in a fresh sealed total envelope funded confidentially with exactly the batch total (mock mirror funding, not extra salary), and only that envelope delegates to the auditor. Production: a payroll contract FHE-adds salary handles and ACL-allows the auditor only the sum handle.",
+  "startedAt": "2026-12-20T00:26:43.445Z",
+  "employer": "0xa63f99C11D3ADfF1158a1ADd86C83c9BF24fB6a2",
+  "employeeA": "0x92524EC13b7625425843Ff66469A07A74E90Fa17",
+  "coworkerB": "0xE4f0118A8C15320a721987C9Dca42b5BD7807C0f",
+  "auditor": "0x73efa0443e2aeA27071aA185e4D7A20cF7E0cFAb",
+  "totalEnvelope": "0x0569dd2CaDa5f26Bf7744b6E4a0474289F0611b2",
+  "contract": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "payments": [
+   {
+    "role": "employeeA",
+    "to": "0x92524EC13b7625425843Ff66469A07A74E90Fa17",
+    "amount": "13 cUSDCMock salary (encrypted on-chain)",
+    "status": "success",
+    "hash": "0xccf093cd04c9d1df8a4f2b6f5069bacf9eba72cb365b2eb174a0e99dd58224cf",
+    "url": "https://testnet.bscscan.com/tx/0xccf093cd04c9d1df8a4f2b6f5069bacf9eba72cb365b2eb174a0e99dd58224cf",
+    "blockNumber": "149480914"
+   },
+   {
+    "role": "coworkerB",
+    "to": "0xE4f0118A8C15320a721987C9Dca42b5BD7807C0f",
+    "amount": "17 cUSDCMock salary (encrypted on-chain)",
+    "status": "success",
+    "hash": "0xd88ad7f6eb54f82fa2b150614b665d70a37d7089b519a62db74159ed420401b6",
+    "url": "https://testnet.bscscan.com/tx/0xd88ad7f6eb54f82fa2b150614b665d70a37d7089b519a62db74159ed420401b6",
+    "blockNumber": "149480966"
+   },
+   {
+    "role": "totalEnvelope",
+    "to": "0x0569dd2CaDa5f26Bf7744b6E4a0474289F0611b2",
+    "amount": "30 cUSDCMock sealed payroll total envelope (encrypted on-chain, mock mirror, not salary)",
+    "status": "success",
+    "hash": "0xeb44d8959b80d745f8c77c0b9123a3ccde6b9faebd966e5ab8af6105f1bcf75b",
+    "url": "https://testnet.bscscan.com/tx/0xeb44d8959b80d745f8c77c0b9123a3ccde6b9faebd966e5ab8af6105f1bcf75b",
+    "blockNumber": "149481022"
+   }
+  ],
+  "employerDecryptedBalanceBefore": "305 cUSDCMock",
+  "total": "30 cUSDCMock",
+  "salarySplitRevealedByProofChoice": "13 + 17 cUSDCMock (encrypted on-chain)",
+  "envelopeGasFunding": {
+   "hash": "0x41c1cbb6ca3fb15709d13b7d91def47dd988703215e802b0f1c0209cb840f48a",
+   "url": "https://testnet.bscscan.com/tx/0x41c1cbb6ca3fb15709d13b7d91def47dd988703215e802b0f1c0209cb840f48a",
+   "amount": "0.003 tBNB (testnet gas for the ACL delegation tx)",
+   "status": "success",
+   "blockNumber": "149481035"
+  },
+  "delegation": {
+   "hash": "0x5bb82a3cc969d81a7512dc3d017969975b68956fc23b067bc21ced4ae3455f18",
+   "url": "https://testnet.bscscan.com/tx/0x5bb82a3cc969d81a7512dc3d017969975b68956fc23b067bc21ced4ae3455f18",
+   "status": "success",
+   "blockNumber": "149481051",
+   "delegator": "0x0569dd2CaDa5f26Bf7744b6E4a0474289F0611b2",
+   "delegate": "0x73efa0443e2aeA27071aA185e4D7A20cF7E0cFAb",
+   "contract": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+   "expiresAt": "2026-12-27T00:28:16.076Z",
+   "mechanism": "ACL.delegateForUserDecryption(delegate=auditor, contract=cUSDCMock, expiration) sent by the total envelope only"
+  },
+  "aclChecks": {
+   "totalEnvelope->auditor": true,
+   "employeeA->auditor": false,
+   "coworkerB->auditor": false,
+   "employeeA->coworkerB": false,
+   "totalEnvelope->coworkerB": false
+  },
+  "attempts": [
+   {
+    "label": "auditor decrypts payroll TOTAL (delegated by total envelope)",
+    "result": "decrypted",
+    "value": "30 cUSDCMock"
+   },
+   {
+    "label": "auditor tries employee A salary (delegated path)",
+    "result": "denied",
+    "error": "DELEGATION_NOT_FOUND: No active delegation from 0x92524EC13b7625425843Ff66469A07A74E90Fa17 to 0x73efa0443e2aeA27071aA185e4D7A20cF7E0cFAb for 0xbD875FBC6048461f703691793049Da082CeF9e78"
+   },
+   {
+    "label": "auditor tries employee A salary (direct balanceOf)",
+    "result": "denied",
+    "error": "NOT_ENTITLED: Account 0x73efa0443e2aeA27071aA185e4D7A20cF7E0cFAb is not entitled to decrypt encrypted value 0x377896acf3148ec3e361e67aeff9a704f0efc37f96ff00000000000000610500 on contract 0xbD875FBC6048461f703691793049Da082CeF9e78. This is not a transient failure — the account needs an on-chain"
+   },
+   {
+    "label": "coworker B decrypts own salary",
+    "result": "decrypted",
+    "value": "17 cUSDCMock"
+   },
+   {
+    "label": "coworker B tries employee A salary (direct balanceOf)",
+    "result": "denied",
+    "error": "NOT_ENTITLED: Account 0xE4f0118A8C15320a721987C9Dca42b5BD7807C0f is not entitled to decrypt encrypted value 0x377896acf3148ec3e361e67aeff9a704f0efc37f96ff00000000000000610500 on contract 0xbD875FBC6048461f703691793049Da082CeF9e78. This is not a transient failure — the account needs an on-chain"
+   },
+   {
+    "label": "coworker B tries employee A salary (delegated path)",
+    "result": "denied",
+    "error": "DELEGATION_NOT_FOUND: No active delegation from 0x92524EC13b7625425843Ff66469A07A74E90Fa17 to 0xE4f0118A8C15320a721987C9Dca42b5BD7807C0f for 0xbD875FBC6048461f703691793049Da082CeF9e78"
+   },
+   {
+    "label": "coworker B tries payroll total envelope (delegated path)",
+    "result": "denied",
+    "error": "DELEGATION_NOT_FOUND: No active delegation from 0x0569dd2CaDa5f26Bf7744b6E4a0474289F0611b2 to 0xE4f0118A8C15320a721987C9Dca42b5BD7807C0f for 0xbD875FBC6048461f703691793049Da082CeF9e78"
+   }
+  ],
+  "employerDecryptedBalanceAfter": "245 cUSDCMock",
+  "finishedAt": "2026-12-20T00:28:36.112Z"
  }
 }
